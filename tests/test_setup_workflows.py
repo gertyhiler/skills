@@ -103,6 +103,58 @@ class SetupWorkflowsTest(unittest.TestCase):
         result = self.run_audit(1)
         self.assertEqual({item["kind"] for item in result["findings"]}, {"missing-pair-link", "broken-link"})
 
+    def test_reference_links_satisfy_project_contracts(self):
+        self.skill("design-tests", [TESTING])
+        self.registry({"design-tests": {}})
+        self.entrypoints()
+        self.write("docs/TESTING.md", "# Test policy\n")
+        self.write(CHECKS, "## Checks\n")
+        self.write(TESTING, """# Agent testing
+
+[Test policy][POLICY ID]
+[Checks][]
+[Source]
+![Badge][local-image]
+`[Example][unused]`
+
+[policy   id]: ../TESTING.md
+[policy id]: ../missing-duplicate.md
+[checks]:
+    <workflows/verification.md#checks> "Verification"
+[source]: https://example.invalid/
+[local-image]: ../missing-image.svg
+[unused]: ../missing-unused.md
+
+```md
+[Example][unused]
+```
+""")
+
+        self.assertEqual(self.run_audit(0)["findings"], [])
+
+    def test_reference_links_report_missing_files_and_anchors(self):
+        self.skill("review", [CHECKS])
+        self.registry({"review": {}})
+        self.entrypoints()
+        self.write(CHECKS, """# Verification
+
+[Missing file][guide]
+[Missing anchor][]
+[Same page]
+
+[guide]: no-such-document.md
+[missing anchor]: verification.md#bad-anchor
+[same page]: #also-missing
+""")
+        self.assertEqual(
+            self.run_audit(1)["findings"],
+            [
+                {"kind": "broken-link", "path": CHECKS, "link": "#also-missing"},
+                {"kind": "broken-link", "path": CHECKS, "link": "no-such-document.md"},
+                {"kind": "broken-link", "path": CHECKS, "link": "verification.md#bad-anchor"},
+            ],
+        )
+
     def test_undeclared_and_uninstalled_skills_do_not_activate_requirements(self):
         self.registry({"code-review": {}, "no-copy": {}})
         installed = self.skill("code-review")

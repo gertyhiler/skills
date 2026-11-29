@@ -18,7 +18,16 @@ PAIRS = {
     "docs/agents/testing.md": "docs/TESTING.md",
 }
 INLINE_LINK = re.compile(
-    r"""(?<!!)\[[^\]\n]*\]\(\s*(?:<([^>\n]*)>|([^\s)]+))(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)"""
+    r"""(?<!\\)(!?)\[[^\]\n]*\]\(\s*(?:<([^>\n]*)>|([^\s)]+))(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)"""
+)
+LINK_DEFINITION = re.compile(
+    r"""^ {0,3}\[([^\[\]\n]+)\]:[ \t]*(?:\n[ \t]*)?"""
+    r"""(?:<([^>\n]*)>|([^\s<>]+))"""
+    r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$""",
+    re.MULTILINE,
+)
+REFERENCE_LINK = re.compile(
+    r"(?<!\\)(!?)\[([^\[\]\n]+)\](?:\[([^\[\]\n]*)\])?"
 )
 EXPLICIT_ID = re.compile(r'''<a\s+(?:id|name)=["']([^"']+)["']\s*>\s*</a>''', re.IGNORECASE)
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
@@ -54,6 +63,7 @@ def read_lines(markdown):
     for line in markdown.splitlines():
         marker = FENCE.match(line)
         if marker:
+            yield ""
             if fence is None:
                 fence = marker[1]
             elif marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
@@ -65,7 +75,18 @@ def read_lines(markdown):
 
 def markdown_data(path):
     headings, links, pending_ids = set(), [], set()
-    for line in read_lines(path.read_text(encoding="utf-8")):
+    definitions, reference_labels = {}, []
+
+    def label_key(label):
+        return " ".join(label.split()).casefold()
+
+    def collect_definition(match):
+        label, enclosed, bare = match.groups()
+        definitions.setdefault(label_key(label), enclosed if enclosed is not None else bare)
+        return ""
+
+    markdown = "\n".join(read_lines(path.read_text(encoding="utf-8")))
+    for line in LINK_DEFINITION.sub(collect_definition, markdown).splitlines():
         ids = set(EXPLICIT_ID.findall(line))
         line = EXPLICIT_ID.sub("", line)
         match = HEADING.match(line)
@@ -79,7 +100,13 @@ def markdown_data(path):
         else:
             pending_ids.update(ids)
         line = re.sub(r"(`+).*?\1", "", line)
-        links.extend((match[1] or match[2]) for match in INLINE_LINK.finditer(line))
+        for image, enclosed, bare in INLINE_LINK.findall(line):
+            if not image:
+                links.append(enclosed or bare)
+        for image, text, label in REFERENCE_LINK.findall(INLINE_LINK.sub(" ", line)):
+            if not image:
+                reference_labels.append(label_key(label or text))
+    links.extend(definitions[label] for label in reference_labels if label in definitions)
     return headings, links
 
 
