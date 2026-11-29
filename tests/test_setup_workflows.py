@@ -155,6 +155,38 @@ class SetupWorkflowsTest(unittest.TestCase):
             ],
         )
 
+    def test_reference_definitions_respect_markdown_blocks(self):
+        self.skill("review", [CHECKS])
+        self.registry({"review": {}})
+        self.entrypoints()
+        self.write(CHECKS, """# Verification
+
+[Not a link][ordinary]
+This paragraph continues.
+[ordinary]: no-such-ordinary.md
+
+[Quoted guide][quote]
+
+> [quote]: no-such-quoted.md
+>
+> ```md
+> [example]: no-such-example.md
+> ```
+
+[Example][example]
+[Guide with title][title]
+
+[title]: no-such-titled.md "A title
+with two lines"
+""")
+        self.assertEqual(
+            self.run_audit(1)["findings"],
+            [
+                {"kind": "broken-link", "path": CHECKS, "link": "no-such-quoted.md"},
+                {"kind": "broken-link", "path": CHECKS, "link": "no-such-titled.md"},
+            ],
+        )
+
     def test_undeclared_and_uninstalled_skills_do_not_activate_requirements(self):
         self.registry({"code-review": {}, "no-copy": {}})
         installed = self.skill("code-review")

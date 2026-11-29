@@ -20,10 +20,11 @@ PAIRS = {
 INLINE_LINK = re.compile(
     r"""(?<!\\)(!?)\[[^\]\n]*\]\(\s*(?:<([^>\n]*)>|([^\s)]+))(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)"""
 )
+QUOTE_PREFIX = re.compile(r"^(?: {0,3}>[ \t]?)+")
 LINK_DEFINITION = re.compile(
-    r"""^ {0,3}\[([^\[\]\n]+)\]:[ \t]*(?:\n[ \t]*)?"""
+    r"""^((?: {0,3}>[ \t]?)*) {0,3}\[([^\[\]\n]+)\]:[ \t]*(?:\n[ \t]*)?"""
     r"""(?:<([^>\n]*)>|([^\s<>]+))"""
-    r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$""",
+    r"""(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^()]*\)))?[ \t]*$""",
     re.MULTILINE,
 )
 REFERENCE_LINK = re.compile(
@@ -58,15 +59,22 @@ def exact_path(root, relative):
 
 def read_lines(markdown):
     """Return lines outside fenced code and HTML comments."""
-    fence = None
+    fence, fence_quote_depth = None, 0
     markdown = re.sub(r"<!--.*?-->", "", markdown, flags=re.DOTALL)
     for line in markdown.splitlines():
-        marker = FENCE.match(line)
+        quote = QUOTE_PREFIX.match(line)
+        quote_depth = quote[0].count(">") if quote else 0
+        if fence is not None and quote_depth < fence_quote_depth:
+            fence = None
+            yield ""
+        marker = FENCE.match(line[quote.end():] if quote else line)
         if marker:
             yield ""
             if fence is None:
                 fence = marker[1]
-            elif marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence_quote_depth = quote_depth
+            elif (quote_depth == fence_quote_depth and marker[1][0] == fence[0]
+                  and len(marker[1]) >= len(fence) and not marker[2].strip()):
                 fence = None
             continue
         if fence is None:
@@ -76,16 +84,28 @@ def read_lines(markdown):
 def markdown_data(path):
     headings, links, pending_ids = set(), [], set()
     definitions, reference_labels = {}, []
+    markdown = "\n".join(read_lines(path.read_text(encoding="utf-8")))
+    previous_definition_end = -2
 
     def label_key(label):
         return " ".join(label.split()).casefold()
 
     def collect_definition(match):
-        label, enclosed, bare = match.groups()
+        nonlocal previous_definition_end
+        quote, label, enclosed, bare = match.groups()
+        separator = match.start() - 1
+        if separator >= 0 and previous_definition_end != separator:
+            preceding = markdown[markdown.rfind("\n", 0, separator) + 1:separator]
+            preceding_quote = QUOTE_PREFIX.match(preceding)
+            quote_depth = preceding_quote[0].count(">") if preceding_quote else 0
+            preceding_content = QUOTE_PREFIX.sub("", preceding)
+            if (quote_depth == quote.count(">") and preceding_content.strip()
+                    and not HEADING.match(preceding_content)):
+                return match[0]
         definitions.setdefault(label_key(label), enclosed if enclosed is not None else bare)
+        previous_definition_end = match.end()
         return ""
 
-    markdown = "\n".join(read_lines(path.read_text(encoding="utf-8")))
     for line in LINK_DEFINITION.sub(collect_definition, markdown).splitlines():
         ids = set(EXPLICIT_ID.findall(line))
         line = EXPLICIT_ID.sub("", line)
