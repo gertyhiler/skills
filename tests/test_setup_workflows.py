@@ -166,22 +166,35 @@ This paragraph continues.
 [ordinary]: no-such-ordinary.md
 
 [Quoted guide][quote]
+[Quoted continuation][quote-wrap]
+[List guide][list]
 
 > [quote]: no-such-quoted.md
+> [quote-wrap]:
+> no-such-quote-wrap.md
 >
 > ```md
 > [example]: no-such-example.md
 > ```
 
+- [list]: no-such-list.md
+
 [Example][example]
 [Guide with title][title]
+[After the break][after-break]
 
 [title]: no-such-titled.md "A title
 with two lines"
+
+---
+[after-break]: no-such-after-break.md
 """)
         self.assertEqual(
             self.run_audit(1)["findings"],
             [
+                {"kind": "broken-link", "path": CHECKS, "link": "no-such-after-break.md"},
+                {"kind": "broken-link", "path": CHECKS, "link": "no-such-list.md"},
+                {"kind": "broken-link", "path": CHECKS, "link": "no-such-quote-wrap.md"},
                 {"kind": "broken-link", "path": CHECKS, "link": "no-such-quoted.md"},
                 {"kind": "broken-link", "path": CHECKS, "link": "no-such-titled.md"},
             ],

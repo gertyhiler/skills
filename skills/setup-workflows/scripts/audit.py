@@ -22,7 +22,9 @@ INLINE_LINK = re.compile(
 )
 QUOTE_PREFIX = re.compile(r"^(?: {0,3}>[ \t]?)+")
 LINK_DEFINITION = re.compile(
-    r"""^((?: {0,3}>[ \t]?)*) {0,3}\[([^\[\]\n]+)\]:[ \t]*(?:\n[ \t]*)?"""
+    r"""^(?P<quote>(?: {0,3}>[ \t]?)+)? {0,3}"""
+    r"""((?:[-+*]|[0-9]{1,9}[.)])[ \t]+)?\[([^\[\]\n]+)\]:[ \t]*"""
+    r"""(?:\n(?(quote)(?P=quote))[ \t]*)?"""
     r"""(?:<([^>\n]*)>|([^\s<>]+))"""
     r"""(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^()]*\)))?[ \t]*$""",
     re.MULTILINE,
@@ -32,6 +34,7 @@ REFERENCE_LINK = re.compile(
 )
 EXPLICIT_ID = re.compile(r'''<a\s+(?:id|name)=["']([^"']+)["']\s*>\s*</a>''', re.IGNORECASE)
 HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+THEMATIC_BREAK = re.compile(r"^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
@@ -92,15 +95,16 @@ def markdown_data(path):
 
     def collect_definition(match):
         nonlocal previous_definition_end
-        quote, label, enclosed, bare = match.groups()
+        quote, list_item, label, enclosed, bare = match.groups()
         separator = match.start() - 1
-        if separator >= 0 and previous_definition_end != separator:
+        if not list_item and separator >= 0 and previous_definition_end != separator:
             preceding = markdown[markdown.rfind("\n", 0, separator) + 1:separator]
             preceding_quote = QUOTE_PREFIX.match(preceding)
             quote_depth = preceding_quote[0].count(">") if preceding_quote else 0
             preceding_content = QUOTE_PREFIX.sub("", preceding)
-            if (quote_depth == quote.count(">") and preceding_content.strip()
-                    and not HEADING.match(preceding_content)):
+            if (quote_depth == (quote or "").count(">") and preceding_content.strip()
+                    and not HEADING.match(preceding_content)
+                    and not THEMATIC_BREAK.match(preceding_content)):
                 return match[0]
         definitions.setdefault(label_key(label), enclosed if enclosed is not None else bare)
         previous_definition_end = match.end()
