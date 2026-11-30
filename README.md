@@ -36,6 +36,8 @@ Installing a skill never grants permission to deploy or discard work.
 | [grafana-access](skills/grafana-access/SKILL.md) | Read bounded Loki logs and Prometheus metrics through a project-local access contract. |
 | [postgresql-access](skills/postgresql-access/SKILL.md) | Read schema first, select the intended database and run bounded read-only queries. |
 | [investigate](skills/investigate/SKILL.md) | Correlate code, logs and persisted state into facts, hypotheses and next actions. |
+| [audit-skill-usage](skills/audit-skill-usage/SKILL.md) | Use session evidence and project dependencies to decide what to retain, reroute, replace or remove. |
+| [agent-workflow-retrospective](skills/agent-workflow-retrospective/SKILL.md) | Trace episodes of agent rework or missed checks and propose targeted process improvements. |
 
 See [the investigation workflow](docs/investigation-workflow.md) for how I connect
 skills with AGENTS.md, runbooks and ignored `.agents/local/.env.agents` files.
