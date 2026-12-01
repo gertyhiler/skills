@@ -32,3 +32,42 @@ scope. Preserve findings and verdicts by direction and any unresolved difference
 For an integration candidate, identify the target and source SHAs, merge method,
 resulting tree and checks on that tree. Record any owner decision beside the
 original finding and exact candidate.
+
+## Review message
+
+The coordinator uses the same format for the owner handoff and for feedback
+prepared for another author's MR or PR. Base the message on the consolidated
+report. Retain the detailed candidate evidence for the project's review and
+delivery records. Address the recipient and include only facts suitable for
+that audience. Publish through the project's authorized workflow when requested.
+
+Use the project's report language. For Russian messages use this template:
+
+```markdown
+**Ревью: [approved / changes required / нужен ребейз]**
+
+[Что держит MR или что позволяет его принять. В повторном ревью — какие пункты закрыты и в каком коммите.]
+
+1. `[high / medium / low]` — `путь:строка` — [что происходит]. Сценарий: [условие → действие → сбой]. [Кого затрагивает и что становится недоступно или работает неверно]. Нужно: [ожидаемое поведение и конкретный сценарий проверки].
+
+Проверено: [что посмотрел или запустил и какой результат получил].
+Не проверено: [что ещё нужно подтвердить, если это влияет на решение].
+Готово со стороны окружения: [что уже подтверждено и где, если это важно для MR].
+[Когда вернусь к ревью и что проверю отдельно после rollout, если это требуется.]
+```
+
+- **`approved`** — material findings and evidence gaps are resolved for the
+  stated scope. For a clean candidate give only the verdict and `Проверено`.
+  For a scoped review name the scope in `Проверено`. A `low` finding may use
+  `Предлагаю` in place of `Нужно`.
+- **`changes required`** — a material finding or evidence gap remains. Lead with
+  the blocker. For a gap, name the missing evidence and how to obtain it. Use
+  the project's severity scale when it defines one, and cite reproducible
+  runtime evidence when there is no meaningful file and line.
+- **`нужен ребейз`** — integration with the target is confirmed blocked pending
+  a rebase. Give the target branch, conflict locations, and scenarios to rerun.
+  Preserve any other unresolved material findings.
+- On repeat review, identify the closed items and the commit that contains the
+  verified fix. Include environment evidence and rollout follow-up only when
+  relevant. The verdict describes the reviewed candidate. Platform approvals and
+  acceptance of risk follow project policy.

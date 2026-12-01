@@ -41,4 +41,8 @@ description: Coordinate independent review of a candidate diff using the project
    the candidate or decision-relevant inputs change.
 5. For an integration candidate, bind the findings to its source and target
    SHAs, merge method and resulting tree. Preserve any documented decision on an
-   open finding under project policy. The scope of review is read-only.
+   open finding under project policy.
+6. Use the [review message](references/report.md#review-message) when bringing
+   findings or a verdict to the owner, and when preparing feedback for the
+   author of a merge request or pull request. Return the message in chat or
+   hand it to the authorized publication workflow. Review runs read-only.
