@@ -1,9 +1,15 @@
 ---
 name: review
-description: Coordinate independent review of a candidate diff using the project's review workflow. Use for complete diff or change-readiness review.
+description: Coordinate independent review of a candidate diff or prepare MR and PR feedback from existing review findings.
 ---
 
 # Review a candidate
+
+When asked to prepare feedback from existing findings, read the project review
+workflow and use the [review message](references/report.md#review-message).
+Preserve the user's findings and stated verdict. Attribute supplied evidence,
+identify material gaps, and credit independent review only when it took place.
+Use the full workflow below when asked to assess the candidate as well.
 
 1. Read applicable agent instructions and `docs/agents/workflows/review.md` at
    the consumer repository root. Use it to select directions and companion
