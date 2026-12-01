@@ -56,6 +56,10 @@ Use the project's report language. For Russian messages use this template:
 [Когда вернусь к ревью и что проверю отдельно после rollout, если это требуется.]
 ```
 
+Keep the verdict heading and the labels for fields you use. In each finding
+label the trigger, action and failure as `Сценарий` and the requested change
+and check as `Нужно` (or `Предлагаю` for an optional suggestion).
+
 - **`approved`** — material findings and evidence gaps are resolved for the
   stated scope. For a clean candidate give only the verdict and `Проверено`.
   For a scoped review name the scope in `Проверено`. A `low` finding may use
