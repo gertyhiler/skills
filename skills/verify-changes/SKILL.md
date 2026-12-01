@@ -11,9 +11,10 @@ and return the final evidence report; no separate plan-approval pause is require
 
 ## Resolve the project contract
 
-Read applicable `AGENTS.md` instructions and follow the **Verification** runbook
-pointer. The path is project-defined. Direct project instructions or explicit
-user inputs can supply the same contract. Obtain required checks, authoritative
+Read applicable `AGENTS.md` instructions and the declared [project
+documents](agents/project-docs.json). Follow the checks section of
+`docs/agents/workflows/verification.md` and the exact sources it names.
+Obtain required checks, authoritative
 command/configuration sources, test-writing conventions when relevant, and build
 resource/worktree policies. Validate commands against the current repository.
 
@@ -24,23 +25,10 @@ instructions as permission to skip required checks.
 
 ## Worktree lifecycle
 
-Inspect refs/history/diffs without creating a checkout. Reuse an existing suitable
-checkout only when clean, free and compatible with task ownership. When separate
-files are needed for execution, create a temporary worktree at the project/machine
-permitted location; a temporary path does not replace explicit removal. Do not
-make a long-lived checkout depend on temporary dependencies or configuration.
-A reused checkout is borrowed, not disposable: preserve its original state and
-restore any temporary checkout selection after the operation without discarding
-concurrent changes. Remove only temporary worktrees created by this operation.
-
-Creating a temporary worktree includes cleaning it up in this operation, without
-a separate approval for the agent's own disposable artifacts once useful work is
-retained or reproducible. Remove it before the final report using Git worktree
-removal without force, or the runtime's supported managed-worktree lifecycle.
-Move to a surviving directory first. On failure/interruption, remove reproducible
-temporary artifacts when possible; preserve irreplaceable work and report the
-specific reason and location of any remainder. Never silently discard valuable
-files or bypass a removal refusal. No background cleanup is implied.
+Resolve the installed `clean-worktrees` dependency through the consumer's
+registry or catalog. Read its `references/lifecycle.md` before selecting a
+workspace. If unavailable, name the missing dependency and continue inspection
+that does not need a checkout.
 
 ## Procedure
 

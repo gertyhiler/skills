@@ -6,14 +6,14 @@ description: Deliver a branch or selected commits to a non-production environmen
 # Deliver to a non-production environment
 
 Use `$deliver-to stage` (or another project-defined environment) to name the
-target. Resolve that name through the project runbook; it is not automatically a
-Git branch or deployment command.
+target. Resolve that name through the non-production section of the project's
+delivery workflow.
 
 ## Resolve the project contract
 
-Read applicable `AGENTS.md` instructions and follow the **Environment delivery**,
-**Verification**, and hosting-access runbook pointers (for example, **GitLab access**). Paths are project-defined;
-direct project instructions or explicit user inputs can supply the same contract.
+Read applicable `AGENTS.md` instructions and the declared [project
+documents](agents/project-docs.json). Read the non-production section of
+`docs/agents/workflows/delivery.md` and follow its exact source links.
 Obtain:
 
 - environment names and their target refs/remotes;
@@ -49,30 +49,16 @@ not authorize closing an issue.
 
 ## Worktree lifecycle
 
-Inspect refs/history/diffs without creating a checkout. Reuse an existing suitable
-checkout only when clean, free and compatible with task ownership. When separate
-files are needed for execution, create a temporary worktree at the project/machine
-permitted location; a temporary path does not replace explicit removal. Do not
-make a long-lived checkout depend on temporary dependencies or configuration.
-A reused checkout is borrowed, not disposable: preserve its original state and
-restore any temporary checkout selection after the operation without discarding
-concurrent changes. Remove only temporary worktrees created by this operation.
-
-Creating a temporary worktree includes cleaning it up in this operation, without
-a separate approval for the agent's own disposable artifacts once useful work is
-retained or reproducible. Remove it before the final report using Git worktree
-removal without force, or the runtime's supported managed-worktree lifecycle.
-Move to a surviving directory first. On failure/interruption, remove reproducible
-temporary artifacts when possible; preserve irreplaceable work and report the
-specific reason and location of any remainder. Never silently discard valuable
-files or bypass a removal refusal. No background cleanup is implied.
+Resolve the installed `clean-worktrees` dependency through the consumer's
+registry or catalog. Read its `references/lifecycle.md` before selecting a
+workspace. If unavailable, name the missing dependency and continue inspection
+that does not need a checkout.
 
 ## Procedure
 
 1. Resolve the requested source SHA/commit range and named targets. Fetch current
    refs. Record source and target SHAs, check whether changes are already delivered,
-   and preserve dirty worktrees. Choose a suitable existing checkout or a temporary
-   target worktree only when execution needs separate files, following the lifecycle above.
+   and preserve dirty worktrees. Choose the workspace under the lifecycle above.
 2. State source -> target topology before branch mutation. Prefer a normal merge
    when the complete source-only scope is intended. Inspect commits and diff;
    divergence alone is not an error. Use cherry-pick when only identified commits
@@ -89,14 +75,22 @@ files or bypass a removal refusal. No background cleanup is implied.
    inputs, result, and enforced limits. Reuse evidence only for matching relevant
    content, inputs and configuration. Failed required checks or unavailable required
    enforcement block publication.
+   When delivery changes a service, migration or artifact boundary, apply the
+   installed `review-compatibility` dependency to the integrated candidate and
+   actual target environment before publication. Preserve its evidence separately
+   from deployment or runtime checks. Follow the project policy on blockers.
 5. Follow the project's verification policy. A lean delivery policy may reuse
    earlier unit/lint/typecheck evidence and omit an automatic full verification
    pass; it must be explicitly selected by the project. Even then, integration
    edits/conflicts or unresolved risks require proportionate additional checks.
    Missing policy is not permission to skip preflight or essential verification.
-6. Recheck the remote target before a normal push. If it advanced, integrate its
-   new state and reassess candidate/preflight evidence; never overwrite concurrent
-   work. Push only requested targets and verify remote SHAs. Preserve source history.
+6. Recheck the remote target and any deployed dependency revisions used as
+   preflight evidence before a normal push. If the target advanced, integrate its
+   new state. Repeat the candidate, preflight or compatibility checks affected
+   by either change. Never overwrite concurrent work. Push the verified candidate
+   explicitly to the requested target ref through the project's delivery route.
+   From a detached checkout, use its candidate SHA or HEAD as the push source.
+   Verify remote SHAs and preserve source history.
 7. Waiting for CI alone does not require retaining a checkout; remove a completed
    temporary delivery worktree once its useful work is retained. Locate the pipeline for the exact pushed SHA AND target ref using the project's
    access procedure. Observe required build/deploy jobs from that revision. For
