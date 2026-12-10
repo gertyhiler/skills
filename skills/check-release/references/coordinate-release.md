@@ -1,4 +1,4 @@
-# Coordinate an integrated release
+# Coordinate an integrated release assessment
 
 1. Pin the requested environment, each candidate, authoritative requirements
    and the release scope using the consuming project's production and
@@ -11,22 +11,20 @@
    project sources. Do not substitute a branch head when the release candidate
    is unresolved. Identify a component assessment by repository, target
    environment, source and target SHAs, merge method, and candidate tree.
-3. Assign a fresh independent read-only assessor a full `check-release`
-   component assessment for each participating candidate, including the
-   requested component. Reuse a recorded independent component verdict only
-   when the same inputs, scope, and applicable evidence match. Run independent
-   assessments in parallel when the inputs allow it. Hand off the exact
-   candidate, effective target, agreed requirements, project rules and raw
-   evidence. A component
-   assessor coordinates applicable `review` directions and candidate checks
-   under that project's policy. If a component is already integrated, verify
-   the historical input and actual integration tree, then assess its next
-   outstanding release step. A component assessor reports additional
-   dependencies to the top coordinator instead of reassigning the entire
-   release.
-4. The top coordinator assigns one separate independent
-   `review-compatibility` assessment of the planned transition states.
-   Run it alongside component assessment once the inputs are pinned.
+3. The primary agent reuses component and review results where inputs, scope
+   and evidence match. Assign missing component checks to independent
+   read-only assessors. Assign uncovered review directions only while the
+   shared round budget allows it. Report any mandatory gap that remains.
+   Run independent assessments in parallel when possible. Hand off the exact candidate,
+   effective target, agreed requirements, project rules and raw evidence.
+   Component assessors report coverage, findings, missing review evidence and
+   additional dependencies to the primary agent. The primary agent owns
+   reviewer assignment and the task's shared review-round count. If a component
+   is already integrated, verify the historical inputs and actual integration
+   tree, then assess the next outstanding release prerequisite.
+4. The primary agent obtains one independent `review-compatibility` verdict
+   on the planned transition states. Reuse evidence for matching states and
+   delegate uncovered ones alongside component checks once inputs are pinned.
    Identify the actual deployed combination, every
    intermediate combination used by the planned order, and the final
    combination. Include applicable migrations, shared artifacts, configuration
@@ -35,12 +33,12 @@
    compatibility decision with each affected component. Component assessors
    evaluate their own readiness and report dependencies or assumptions. The
    compatibility assessor owns the verdict for the planned combinations.
-5. Return one integration report with separate component readiness decisions,
-   compatibility, and the prerequisites for each step. Preserve technical
-   findings, missing required evidence and infrastructure status as separate
-   facts. Link the independent results and give the verified identities.
-   A release GO requires all participating independent component decisions,
-   compatibility evidence for the required transitions, and project and server
-   gates. Reassess affected conclusions when a candidate, deployed dependency, or
-   required rule changes. Any later report publication, merge or deploy uses
-   the project's authorization.
+5. The primary agent returns one GO or NO-GO with component decisions,
+   compatibility, and any outstanding prerequisites. Link the independent
+   results and give the verified identities. GO requires the relevant
+   component decisions, applicable transition evidence, and mandatory assessment
+   gates. Reassess affected conclusions when a candidate, deployed
+   dependency or required rule changes, using the existing round budget.
+   If a confirmed finding needs implementation work, hand it back to the
+   authorized implementer outside the assessment. The project's delivery
+   workflow defines the handoff after the verdict.

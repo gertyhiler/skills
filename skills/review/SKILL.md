@@ -11,6 +11,13 @@ Preserve the user's findings and stated verdict. Attribute supplied evidence,
 identify material gaps, and credit independent review only when it took place.
 Use the full workflow below when asked to assess the candidate as well.
 
+The primary agent coordinates the review. Keep one count of independent review
+rounds for the task, including any review requested by `check-release`. One
+round covers the applicable directions for one candidate. Parallel reviewers
+in that round count together. Allow at most two rounds and honor any stricter
+project limit. Reuse prior evidence where its content, inputs and scope still
+match the candidate.
+
 1. Read applicable agent instructions and `docs/agents/workflows/review.md` at
    the consumer repository root. Use it to select directions and companion
    skills and resolve the project's authoritative documents. Honor an explicit
@@ -22,11 +29,12 @@ Use the full workflow below when asked to assess the candidate as well.
    as one exact snapshot. State what the snapshot includes. Resolve the approved
    requirements and verification evidence. Reuse evidence only for matching
    content and relevant inputs.
-3. Normally assign one fresh, read-only reviewer session to each applicable
-   direction. Each receives its own question, the same candidate and approved
-   requirements, exact applicable project document paths, relevant rules, raw
-   evidence and the [report contract](references/report.md). Start without the author's context
-   or other reviewers' conclusions. Use the
+3. Within the remaining round budget, normally assign one fresh, read-only
+   reviewer session to each applicable direction that needs evidence. Give
+   each its own question, the same candidate and approved requirements, exact
+   project document paths, rules, raw evidence and the
+   [report contract](references/report.md). Start without the author's
+   context or other reviewers' conclusions. Use the
    [Standards and Spec workflow](references/standards-and-spec.md) for those
    directions, including the prescribed use of Matt Pocock's `code-review`. Use the
    [Implementation correctness brief](references/implementation-correctness.md)
@@ -41,10 +49,17 @@ Use the full workflow below when asked to assess the candidate as well.
    independent reviewer unless direct execution was requested. A direct pass
    leaves any independent review required by the release workflow outstanding.
    Record missing independent results and their reasons.
-4. Consolidate findings and coverage, retaining disagreements, failed checks,
-   missing evidence and reasons for inapplicability. Tie each result to the
-   candidate and report documentation impact. Repeat affected directions when
-   the candidate or decision-relevant inputs change.
+4. Consolidate findings and coverage into one verdict, retaining disagreements,
+   failed checks, missing evidence and reasons for inapplicability. Tie each
+   result to the candidate and report documentation impact. Reviewers report
+   findings and leave fixes to the authorized implementer.
+   The primary agent decides which confirmed findings need fixes within the
+   agreed implementation scope. Record pre-existing findings outside that scope
+   separately. Escalate them if they block the release or require broader work.
+   Use the second round for affected directions when fixes or changed inputs
+   invalidate evidence. Once the limit is reached, run targeted verification
+   and report any remaining material finding or gap in required independent
+   evidence. A request for review alone leaves the worktree unchanged.
 5. For an integration candidate, bind the findings to its source and target
    SHAs, merge method and resulting tree. Preserve any documented decision on an
    open finding under project policy.

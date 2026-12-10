@@ -1,17 +1,18 @@
 ---
 name: check-release
-description: Assess production release go/no-go for a branch or merge request by verifying its integration candidate against the current target and preserving intended changes. Use for release readiness, delivery into the release target, or explicit $check-release requests. Does not merge or deploy.
+description: Assess production release go/no-go for a branch or merge request by verifying its integration candidate against the current target and preserving intended changes. Use for a release assessment, including when it is a prerequisite of a project release workflow. Does not merge or deploy.
 ---
 
 # Release readiness: verify the integration candidate
 
 Assess a specific source SHA (`S`) against the current target SHA (`M`).
 The object of verification is their integration candidate, not the source branch
-alone. Record its tree ID (`T`) and the intended merge method. GO means this
-candidate is ready for delivery into the release target; it does not mean
-production is updated. Execute the requested assessment and return its verdict
-without a separate plan-approval pause; missing required inputs still block their
-dependent steps.
+alone. Record its tree ID (`T`) and the intended merge method. Return one GO or
+NO-GO on production readiness for that candidate. The assessment ends at the
+verdict. The consuming project's `docs/agents/workflows/delivery.md` defines
+what happens next, who may act, and any approvals or handoffs after GO.
+Execute the requested assessment without a separate plan-approval pause;
+missing required inputs block their dependent steps.
 
 ## Scope and access
 
@@ -33,13 +34,14 @@ dependent steps.
 - Assessment permits reading the hosting service, fetching remote-tracking refs, calculating
   candidate objects, creating an isolated temporary worktree, and suitable checks.
   Preserve existing worktrees, local branches, and unrelated changes.
-- Updating the source branch, resolving conflicts, publishing commits, merging,
-  triggering CI jobs, deploying, or writing to a task tracker requires the corresponding
-  user instruction. An assessment request does not authorize these actions.
-- Apply the project's required approvals and pipelines. Where no such gate is
-  required, use actual review and verification evidence. If the server blocks
-  the chosen merge method, report the specific active rule rather than inventing
-  a gate from `approved: false` or an optional job being `manual`.
+- Report source changes, conflict resolution, missing CI, required approvals,
+  merge or deployment as handoff items when applicable. The assessment grants
+  no authority to perform those actions or publish its report.
+- Apply the gates the project and hosting service require for the assessment.
+  Report project-defined approvals or handoffs that follow GO as delivery
+  prerequisites. If a server rule blocks the intended integration, name
+  the rule. Use actual review and verification evidence where required and
+  avoid treating `approved: false` or optional manual jobs as mandatory gates.
 
 ## Worktree lifecycle
 
@@ -50,12 +52,11 @@ that does not need a checkout.
 
 ## 1. Pin the inputs and release scope
 
-For a release request, follow the [release coordination
-procedure](references/coordinate-release.md) to obtain component verdicts and
-return the integrated report. Use the remaining candidate procedure to perform
-one assigned component assessment. A component assessor uses the candidate and
-purpose received from the coordinator and reports any additional dependency
-back to it. The coordinator does not repeat the component reviews.
+The primary agent coordinates the assessment and returns the integrated
+verdict. Follow the [release coordination procedure](references/coordinate-release.md)
+to assign bounded read-only component and compatibility assessments. An
+assigned assessor uses the pinned candidate and scope, and reports findings,
+evidence gaps and additional dependencies to the primary agent.
 
 For a branch-only request without an MR, use the explicitly requested source and
 project release target, verify both through live remote refs, and record the
@@ -176,7 +177,11 @@ with ours/theirs does not demonstrate preservation of either side's intent.
 
 Use the installed `review` for applicable independent directions and
 `verify-changes` for checks required by the project, on the exact candidate.
-Reuse matching review and verification evidence as described below. Choose checks
+The primary agent reuses matching review and verification evidence and applies
+the same two-round review limit across implementation and this assessment,
+subject to any stricter project limit. After the last round, run targeted
+checks and return NO-GO if required independent review evidence is missing or
+no longer applies. Choose checks
 according to the delivery diff, risk, and project verification contract. Use
 verified repository commands. Enforce applicable resource limits on the actual
 build workers; if a required limit cannot be enforced, stop that build and name
@@ -197,8 +202,9 @@ heavy local build rather than guessing a safe budget.
   on pinned target and candidate, in temporary isolated worktrees when needed. If baseline
   failures prevent checking affected behavior, the evidence gap remains open.
 - Accept actual review in MR discussions, chat, or confirmed manual checks.
-  Formal approvals remain mandatory when project/server rules require them.
-  Missing review is not successful review; unresolved substantive findings block readiness.
+  Enforce formal approvals required before the verdict and record any
+  approval that the project requires afterward in the handoff. Missing review
+  or unresolved substantive findings block readiness.
 - Inspect affected production CI and configuration. Report any dependencies,
   migrations or artifact boundaries to the coordinator. The release coordinator
   obtains the separate compatibility assessment and combines it with component
@@ -221,22 +227,22 @@ cutoff and environment. Then report briefly:
 2. Evidence: release scope, candidate content preservation, checks, and review.
 3. Warnings and verification limits, separate from blockers.
 
-Account for every applicable project gate. Record any risk disposition with the
-owner, evidence and exact candidate under the project policy. When the project
+Account for every applicable assessment gate and report outstanding delivery
+prerequisites. Record any risk disposition with the owner, evidence and exact
+candidate under the project policy. When the project
 requires an MR integration report, return the full report for authorized
 publication or use the project's authorized reporting route. An assessment
 alone does not authorize remote writes.
 
 GO requires a verified candidate against the current target, preserved intended changes
 on both sides, appropriate candidate checks, no substantive unresolved findings,
-all project-required gates satisfied, and no active server restriction
-preventing the proposed delivery method. Source may still be behind target. Unverified mandatory evidence means NO-GO due to an
-evidence gap, not a claim that a defect was found.
+all mandatory assessment gates satisfied, and a viable project-approved
+integration method. Source may still be behind target. If mandatory evidence
+is unavailable, report NO-GO with the exact evidence gap.
 
-At actual delivery, recheck both input SHAs, merge requirements, method and
-relevant deployed dependency revisions before proceeding. After integration
-confirm the resulting target tree matches `T`. A changed input or result
-requires reassessment of the affected evidence. A historical GO always requires
-a fresh live assessment for delivery. Include this in the handoff. The assessment
-itself does not authorize delivery. Production completion remains separate:
-merge → build → deploy → runtime acceptance.
+In the verdict handoff, include the input SHAs, candidate tree, merge method,
+effective requirements and relevant deployed revisions so the project can
+verify them at delivery. A changed input or result requires reassessment of the
+affected evidence within the same review limit. A historical GO requires a
+fresh live assessment before delivery. Follow the project's delivery workflow
+for actions or decisions after the verdict.
