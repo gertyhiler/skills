@@ -7,10 +7,16 @@ import argparse
 import asyncio
 import json
 import re
+import sys
 import time
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, quote
 import httpx
+
+# Keep CLI runs from writing bytecode into the consumer checkout.
+if __name__ == '__main__':
+    sys.dont_write_bytecode = True
+
 from access_common import AccessError, load_env, positive, write_private, run
 
 
