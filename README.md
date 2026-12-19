@@ -32,6 +32,7 @@ Installing a skill never grants permission to deploy or discard work.
 | [review-accessibility](skills/review-accessibility/SKILL.md) | Review semantics, keyboard interaction and focus. |
 | [review-seo](skills/review-seo/SKILL.md) | Review public routes and indexing behavior. |
 | [review-docs](skills/review-docs/SKILL.md) | Verify affected documentation against its canonical sources. |
+| [architecture-audit](skills/architecture-audit/SKILL.md) | On request, trace architectural drift and recurring maintenance costs across revisions. |
 | [organize-code](skills/organize-code/SKILL.md) | Place code by ownership and keep primitives, compositions and internal modules distinct. |
 | [review-delivery](skills/review-delivery/SKILL.md) | Review evidence behind a delivery or runtime-readiness claim. |
 | [grafana-access](skills/grafana-access/SKILL.md) | Read bounded Loki logs and Prometheus metrics through a project-local access contract. |

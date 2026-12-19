@@ -1,0 +1,6 @@
+interface:
+  display_name: "Architecture Audit"
+  short_description: "Trace architectural drift and the cost of change"
+  default_prompt: "Use $architecture-audit to investigate maintenance costs and discuss evidence-backed simplifications."
+policy:
+  allow_implicit_invocation: false
