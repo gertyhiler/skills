@@ -223,6 +223,18 @@ class Contracts(unittest.TestCase):
         self.assertEqual(self.cli(GRAFANA, 'logs','--expr','{}').returncode, 0)
         self.assertTrue(state['seen'][-1][1].startswith('Basic '))
 
+    def test_help_leaves_installed_scripts_clean(self):
+        for script in (GRAFANA, POSTGRES):
+            with self.subTest(script=script.name):
+                installed = self.root / script.stem
+                installed.mkdir()
+                shutil.copy2(script, installed)
+                shutil.copy2(script.with_name('access_common.py'), installed)
+                # Ignore Python environment overrides that could mask cache writes.
+                subprocess.run([sys.executable, '-E', str(installed / script.name), '--help'],
+                               cwd=self.root, check=True, capture_output=True, timeout=30)
+                self.assertFalse((installed / '__pycache__').exists())
+
     def test_copied_skills_execute_with_isolated_locked_dependencies(self):
         # Neither the repository venv nor consumer package dependencies are needed.
         (self.root / 'pyproject.toml').write_text('[project]\nname="unrelated-consumer"\nversion="0.0.0"\nrequires-python=">=3.12"\ndependencies=["does-not-exist-consumer-package-123"]\n')

@@ -7,10 +7,16 @@ import argparse
 import asyncio
 import os
 import re
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qsl, unquote
 import psycopg
 from psycopg.rows import dict_row
+
+# Keep CLI runs from writing bytecode into the consumer checkout.
+if __name__ == '__main__':
+    sys.dont_write_bytecode = True
+
 from access_common import AccessError, PolicyError, load_env, write_private, run
 
 DSN_KEYS = ("DATABASE_URL", "DATABASE_DSN", "DB_DSN", "DSN", "DB", "POSTGRES_DSN", "POSTGRES_URL", "PGURL")
