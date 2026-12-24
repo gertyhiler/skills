@@ -12,6 +12,12 @@ description: Review whether a rendered interface matches its approved design or 
    spacing, typography, tokens and state transitions that affect what the user
    sees. Inspect existing regression screenshots when relevant. Their baselines
    and the approved design are separate evidence.
-3. Return the reference, route, viewports, states, render evidence, and specific
+3. Compare the base and candidate in context, including neighboring states.
+   Check whether the design still applies under current component contracts,
+   approved exceptions and later decisions. Surface conflicts for resolution.
+   Inspect full screens and exercise motion or timing in a reproducible flow.
+   Label fixtures, emulation and missing coverage. Technical review and owner
+   acceptance are separate decisions.
+4. Return the reference, route, viewports, states, render evidence, and specific
    discrepancies with user impact. An unavailable reference or render for an
    applicable comparison leaves that comparison unverified.

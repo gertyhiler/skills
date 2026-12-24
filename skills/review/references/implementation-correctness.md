@@ -7,7 +7,10 @@ applies alongside Standards and Spec when all three are in scope.
 
 1. Trace the changed behavior from the normal entry point to the observable
    effect. Identify affected consumers, ownership and how invocation frequency,
-   state changes or dependency failures affect adjacent contracts.
+   state changes or dependency failures affect adjacent contracts. Verify the
+   approach fits the current owner and invariants. For example, after changing
+   refresh logic, check both fresh data and preservation of unsaved edits.
+   Compare the same trigger on the base when attributing a regression.
 2. For each material changed contract, derive a successful case and a
    risk-relevant counterexample. Consider existing consumers and data, retries,
    partial failure, concurrency and operation order when they can change the

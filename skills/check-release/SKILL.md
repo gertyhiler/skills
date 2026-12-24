@@ -179,7 +179,10 @@ Use the installed `review` for applicable independent directions and
 `verify-changes` for checks required by the project, on the exact candidate.
 The primary agent reuses matching review and verification evidence and applies
 the same two-round review limit across implementation and this assessment,
-subject to any stricter project limit. After the last round, run targeted
+subject to any stricter project limit. Recover the task's cumulative count and
+coverage before allocating work, including resumed, retried and parallel work.
+Do not repeat matching reviews or reset the count for a new workflow.
+After the last round, run targeted
 checks and return NO-GO if required independent review evidence is missing or
 no longer applies. Choose checks
 according to the delivery diff, risk, and project verification contract. Use
@@ -201,6 +204,12 @@ heavy local build rather than guessing a safe budget.
 - Separate baseline failures from regressions using the same command/environment
   on pinned target and candidate, in temporary isolated worktrees when needed. If baseline
   failures prevent checking affected behavior, the evidence gap remains open.
+- Compare each finding with the agreed scope and latest applicable decision.
+  Keep inherited issues separate unless they block this candidate. Carry an
+  accepted risk forward only while its conditions hold. Show what changed
+  before reopening it. Escalate new material choices to the owner. A NO-GO
+  grants no repair authority. Recheck changed acceptance scenarios and document
+  why prior acceptance still applies to any unchanged ones.
 - Accept actual review in MR discussions, chat, or confirmed manual checks.
   Enforce formal approvals required before the verdict and record any
   approval that the project requires afterward in the handoff. Missing review

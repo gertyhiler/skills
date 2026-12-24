@@ -2,7 +2,9 @@
 
 Give each reviewer the direction, candidate commit or tree, target and comparison
 base, approved requirements, scope, project references, and raw verification
-evidence. Include previous findings for the same direction when repeating a review.
+evidence. Include binding decisions with their scope, exceptions and later
+amendments, even in a fresh session. On repeat review include that direction's
+open findings, with their triggers and relevant fixes.
 Keep reviewer handoffs independent. Pass raw evidence and the agreed brief without
 the author's reasoning or other directions' findings.
 
@@ -14,7 +16,12 @@ Use the project's report language. A direction's report contains:
   identifier and runtime. Record model, reasoning effort and elapsed time when
   observed. Mark unavailable metadata as unknown.
 - **Findings** — severity, location or reproducible evidence, trigger, expected and
-  observed behavior, and impact. Identify baseline debt where it matters.
+  observed behavior, and impact. Compare each finding against the base, affected
+  consumers, approved scope and latest applicable decision. Distinguish a new
+  regression, unmet requirement, inherited defect and accepted risk. If comparison
+  is unavailable, state the uncertainty. Keep technical impact separate from
+  authority to fix. Revisit a valid risk decision only on new evidence or changed
+  conditions. A local exception cannot waive a mandatory gate.
 - **Verification** — commands or actions you ran, conditions and outcomes.
   Identify inspected results separately. For a changed contract with scenario
   evidence, give entry point, scenario, setup, action, expectation and result.
@@ -31,7 +38,8 @@ Distinguish a direction that timed out or lacked a reviewer from one outside
 scope. Preserve findings and verdicts by direction and any unresolved differences.
 For an integration candidate, identify the target and source SHAs, merge method,
 resulting tree and checks on that tree. Record any owner decision beside the
-original finding and exact candidate.
+original finding and exact candidate. Keep the cumulative round count and
+coverage in the same record when handing work back.
 
 ## Review message
 

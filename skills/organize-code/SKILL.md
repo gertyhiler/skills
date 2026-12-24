@@ -8,7 +8,11 @@ description: Locate responsibilities at the right module boundary and reorganize
 Read `docs/agents/architecture.md`, `docs/agents/coding-standards.md`,
 `docs/agents/testing.md`, root `CONTRIBUTING.md` and their applicable linked rules.
 Inspect the current module, callers and neighboring examples. The project defines
-its layers, imports, naming and public APIs.
+its layers, imports, naming and public APIs. Check the latest applicable decision,
+its exceptions, rejected alternatives and invariants. Compare a current example
+with the proposed owner. A legacy caller may follow a retired convention.
+Reassess when the actual diff reaches a new boundary. Leave unrelated cleanup
+alone and take a new architectural choice to the decision owner.
 
 1. Identify the behavior and its narrowest owner. Check whether an existing API
    or module can serve current consumers. Keep cohesive code together and expose

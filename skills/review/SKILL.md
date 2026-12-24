@@ -16,7 +16,10 @@ rounds for the task, including any review requested by `check-release`. One
 round covers the applicable directions for one candidate. Parallel reviewers
 in that round count together. Allow at most two rounds and honor any stricter
 project limit. Reuse prior evidence where its content, inputs and scope still
-match the candidate.
+match the candidate. Before assigning reviewers, recover the round count,
+candidate identities, decisions and coverage from the existing task record.
+Carry them across workflows, retries, handoffs and resumed sessions. Reconcile
+an unknown count before starting another round. A new invocation cannot reset it.
 
 1. Read applicable agent instructions and `docs/agents/workflows/review.md` at
    the consumer repository root. Use it to select directions and companion
@@ -34,7 +37,9 @@ match the candidate.
    each its own question, the same candidate and approved requirements, exact
    project document paths, rules, raw evidence and the
    [report contract](references/report.md). Start without the author's
-   context or other reviewers' conclusions. Use the
+   rationale or other directions' conclusions. Always pass applicable owner
+   decisions, exclusions, rejected approaches and exceptions. On a repeat,
+   include the same direction's open findings for independent verification. Use the
    [Standards and Spec workflow](references/standards-and-spec.md) for those
    directions, including the prescribed use of Matt Pocock's `code-review`. Use the
    [Implementation correctness brief](references/implementation-correctness.md)
@@ -42,6 +47,7 @@ match the candidate.
    Use the workflow's named specialist skill for other assigned directions.
    Load [specialist directions](references/specialists.md) only when applicable.
    Follow the project's selected independent reviewer runtime, model and effort.
+   Report an unavailable required profile before substituting another.
    An assigned reviewer performs its own direction and returns findings and
    applied rules to the coordinator. When explicitly asked to run a direct pass,
    execute the requested directions in the current read-only session and label
@@ -55,11 +61,15 @@ match the candidate.
    findings and leave fixes to the authorized implementer.
    The primary agent decides which confirmed findings need fixes within the
    agreed implementation scope. Record pre-existing findings outside that scope
-   separately. Escalate them if they block the release or require broader work.
+   separately. Return regressions and missed requirements to the authorized
+   implementer. Continue unrelated work. Escalate a blocking inherited defect
+   or a new material decision with evidence, options and a recommendation.
+   A NO-GO cannot expand scope or authorize a new ticket.
    Use the second round for affected directions when fixes or changed inputs
    invalidate evidence. Once the limit is reached, run targeted verification
    and report any remaining material finding or gap in required independent
-   evidence. A request for review alone leaves the worktree unchanged.
+   evidence to the decision owner. Targeted checks cannot replace required
+   independent evidence. A request for review alone leaves the worktree unchanged.
 5. For an integration candidate, bind the findings to its source and target
    SHAs, merge method and resulting tree. Preserve any documented decision on an
    open finding under project policy.

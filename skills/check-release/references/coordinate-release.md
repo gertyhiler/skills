@@ -16,7 +16,8 @@
    read-only assessors. Assign uncovered review directions only while the
    shared round budget allows it. Report any mandatory gap that remains.
    Run independent assessments in parallel when possible. Hand off the exact candidate,
-   effective target, agreed requirements, project rules and raw evidence.
+   effective target, agreed requirements, exclusions, applicable decisions,
+   project rules and raw evidence. Preserve these inputs across retries.
    Component assessors report coverage, findings, missing review evidence and
    additional dependencies to the primary agent. The primary agent owns
    reviewer assignment and the task's shared review-round count. If a component
@@ -39,6 +40,6 @@
    component decisions, applicable transition evidence, and mandatory assessment
    gates. Reassess affected conclusions when a candidate, deployed
    dependency or required rule changes, using the existing round budget.
-   If a confirmed finding needs implementation work, hand it back to the
+   If an in-scope finding needs implementation work, hand it back to the
    authorized implementer outside the assessment. The project's delivery
    workflow defines the handoff after the verdict.

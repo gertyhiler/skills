@@ -12,12 +12,18 @@ cannot be resolved, record the affected coverage gap.
   standards it links. Include the governing root `CONTRIBUTING.md` and explicit
   scope-specific standards from the project workflow. Send the upstream smell
   guidance with the Standards brief. Apply written project rules first. Ground
-  each smell in the change and its maintainability impact.
+  each smell in the change and its maintainability impact. Check the current
+  architecture owner, scoped exceptions and later decisions before treating
+  an older implementation as precedent. Explain why a proposed change would
+  improve this consumer and what existing behavior it could disrupt.
 - **Spec:** use `docs/agents/workflows/review.md#spec` and the approved
   requirements supplied for this candidate. Use `docs/agents/issue-tracker.md`
   for tracker access and `docs/agents/domain.md` for contextual rules and terms.
   Give the reviewer the actual authoritative paths or issue identifiers and the
-  approved scope. If authority is missing or contradictory, name the affected
+  approved scope. Test whether the chosen approach serves the requested outcome
+  while preserving adjacent scenarios. Approval of a goal leaves previously
+  rejected means excluded unless a later decision supersedes the restriction.
+  If authority is missing or contradictory, name the affected
   claim and source gap. Follow explicit sources instead of deriving a spec from
   branch names, nearby files or plausible issue references.
 
